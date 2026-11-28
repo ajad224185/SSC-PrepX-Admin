@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>SSC PrepX Admin Login</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 10%,#293b61 0,transparent 36%),linear-gradient(145deg,#0b1220,#15152d 65%,#24182e);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;color:#f8fafc}.card{width:min(100%,420px);padding:30px;border:1px solid #ffffff20;border-radius:24px;background:#111b2bdc;box-shadow:0 24px 80px #0008;backdrop-filter:blur(18px)}.logo{width:64px;height:64px;border-radius:19px;display:grid;place-items:center;margin:0 auto 15px;background:linear-gradient(135deg,#ff805e,#ffbd55);color:#24130c;font-weight:900;font-size:23px}.brand{text-align:center;margin-bottom:26px}.brand h1{font-size:23px;margin:0}.brand p{margin:7px 0 0;color:#aab7cb;font-size:11px;letter-spacing:2px;font-weight:800}.field{margin:17px 0}.field label{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:#dce5f3}.field input{width:100%;height:50px;border:1px solid #ffffff20;border-radius:12px;background:#0c1524;color:#fff;padding:0 14px;font-size:15px;outline:none}.field input:focus{border-color:#ff9b66;box-shadow:0 0 0 3px #ff9b6622}.submit{width:100%;height:52px;border:0;border-radius:13px;background:linear-gradient(100deg,#ff805e,#ffbd55);color:#24130c;font-size:14px;font-weight:900;letter-spacing:.5px;margin-top:8px}.submit:disabled{opacity:.65}.msg{min-height:22px;margin:13px 0 0;text-align:center;color:#fca5a5;font-size:13px}.foot{text-align:center;color:#8392aa;font-size:11px;margin-top:18px}.lock{text-align:center;color:#9eb0c9;font-size:12px;margin-top:14px}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="brand"><div class="logo">SP</div><h1>SSC PrepX</h1><p>ADMIN CONTROL PANEL</p></div>
+ <form id="loginForm">
+  <div class="field"><label for="email">Admin Email</label><input id="email" type="email" autocomplete="username" placeholder="Enter admin email" required></div>
+  <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password" required></div>
+  <button class="submit" id="submitBtn" type="submit">SECURE ADMIN LOGIN</button>
+  <p class="msg" id="message" role="status"></p>
+ </form>
+ <div class="lock">Protected by Firebase Authentication + Admin Role</div>
+ <div class="foot">SSC PrepX • Authorized administrators only</div>
+</main>
+<script type="module">
+import { auth, db } from './js/firebase.js';
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+const form=document.getElementById('loginForm'), email=document.getElementById('email'), password=document.getElementById('password'), btn=document.getElementById('submitBtn'), message=document.getElementById('message');
+let submitting=false;
+function showError(t){message.textContent=t;}
+async function isAdmin(user){const snap=await getDoc(doc(db,'users',user.uid));return snap.exists() && snap.data().role==='admin';}
+onAuthStateChanged(auth,async user=>{if(!user||submitting)return;try{if(await isAdmin(user)){location.replace('index.html');}else{await signOut(auth);}}catch(e){console.warn(e);}});
+form.addEventListener('submit',async e=>{e.preventDefault();if(submitting)return;submitting=true;btn.disabled=true;btn.textContent='VERIFYING…';showError('');try{const cred=await signInWithEmailAndPassword(auth,email.value.trim(),password.value);if(!(await isAdmin(cred.user))){await signOut(auth);throw new Error('This account does not have Admin access.');}location.replace('index.html');}catch(err){console.error(err);const code=err.code||'';showError(code==='auth/invalid-credential'||code==='auth/wrong-password'||code==='auth/user-not-found'?'Email or password is incorrect.':(err.message||'Login failed. Please try again.'));btn.disabled=false;btn.textContent='SECURE ADMIN LOGIN';submitting=false;}});
+</script>
+</body></html>
