@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d1d">
+<title>SSC PrepX — APK Analytics</title>
+<style>
+:root{
+  --bg:#090d1d;--panel:#111a30;--panel2:#151f39;--line:rgba(148,163,184,.16);
+  --text:#edf3ff;--muted:#91a0bd;--cyan:#38bdf8;--violet:#8b5cf6;
+  --green:#34d399;--orange:#fb923c;--pink:#f472b6;--shadow:0 18px 45px rgba(0,0,0,.24)
+}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 18px 40px;background:radial-gradient(ellipse at 10% 0%,#18264b 0,transparent 38%),radial-gradient(ellipse at 100% 10%,#241849 0,transparent 30%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1280px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#38bdf8,#7c3aed);font-weight:950;font-size:18px;box-shadow:0 8px 25px #2563eb55}
+h1{font-size:clamp(21px,3vw,29px);margin:0;letter-spacing:-.7px}
+.subtitle{display:block;color:var(--muted);font-size:13px;margin-top:5px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{border:1px solid var(--line);border-radius:12px;padding:11px 16px;background:#17233e;color:var(--text);font-weight:750;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-1px);border-color:#60a5fa}
+button.primary{border:0;background:linear-gradient(110deg,#2563eb,#7c3aed);box-shadow:0 8px 22px #4f46e544}
+button:disabled{opacity:.6;cursor:wait}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 14px;flex-wrap:wrap}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.4px;color:#8da7d7;text-transform:uppercase}
+.live{display:inline-flex;align-items:center;gap:7px;color:#8de7c5;font-size:12px;background:#12372f;border:1px solid #1b6651;padding:7px 11px;border-radius:30px}
+.dot{width:7px;height:7px;background:#34d399;border-radius:50%;box-shadow:0 0 12px #34d399}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.metric-card,.panel{background:linear-gradient(145deg,rgba(21,32,58,.96),rgba(14,22,42,.96));border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow)}
+.metric-card{padding:19px;position:relative;overflow:hidden;min-height:132px}
+.metric-card:after{content:"";position:absolute;width:120px;height:120px;right:-35px;top:-45px;border-radius:50%;background:var(--glow);filter:blur(2px);opacity:.14}
+.metric-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b4c1da;font-size:13px;font-weight:650}
+.metric-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--iconbg);font-size:16px}
+.metric{font-size:32px;font-weight:850;letter-spacing:-1px;margin:14px 0 3px;color:#fff;font-variant-numeric:tabular-nums}
+.metric-note{font-size:11px;color:var(--muted)}
+.panel{padding:20px;margin-bottom:17px}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h2{font-size:16px;margin:0;font-weight:800;letter-spacing:-.2px}
+.panel-sub{font-size:12px;color:var(--muted);margin-top:5px}
+.chart-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
+.chart-box{height:270px;position:relative}
+.chart-box.small{height:245px}
+.version-grid{grid-template-columns:minmax(220px,.8fr) minmax(260px,1.2fr);align-items:center}
+.chart-box.version-chart{height:250px;max-width:360px;margin:auto}
+.version-list{display:grid;gap:10px}
+.version-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(8,15,30,.35)}
+.version-name{display:flex;align-items:center;gap:9px;font-weight:750}
+.version-swatch{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.version-count{color:#dce8ff;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.version-grid{grid-template-columns:1fr}.chart-box.version-chart{height:220px}}
+
+.chart-foot{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:11px}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:left;padding:14px 13px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
+th{color:#9eb2d8;background:#121e37;font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+tbody tr:hover{background:#ffffff08}
+tbody tr:last-child td{border-bottom:0}
+.device{display:flex;align-items:center;gap:10px;font-weight:700}
+.device-icon{width:30px;height:30px;border-radius:9px;background:#1d3154;display:grid;place-items:center}
+.status{padding:5px 9px;border-radius:30px;background:#103b32;color:#6ee7b7;font-size:10px;font-weight:800}
+.status.off{background:#30364a;color:#aab5cb}
+.info{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:12px;line-height:1.65}
+.info-icon{width:30px;height:30px;flex:none;border-radius:10px;background:#1b2e50;display:grid;place-items:center}
+#error{color:#fda4af;background:#4c1728;border:1px solid #8c2947;border-radius:12px;padding:10px 13px;margin:0 0 15px;font-size:12px;display:none}
+#checking,#denied{max-width:500px;margin:12vh auto;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+#app{display:none}
+.updated{color:var(--muted);font-size:11px;margin:14px 2px 0}
+.empty{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-grid{grid-template-columns:1fr}.chart-box{height:250px}}
+@media(max-width:520px){body{padding:17px 12px 30px}.grid{grid-template-columns:1fr 1fr;gap:9px}.metric-card{padding:14px;min-height:118px}.metric{font-size:27px}.metric-head{font-size:11px}.metric-icon{width:29px;height:29px}.panel{padding:15px}.brand{gap:10px}.logo{width:42px;height:42px}.actions{width:100%}.actions button{flex:1}.chart-box{height:225px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="checking">Checking Admin access…</div>
+  <div id="denied" style="display:none">
+    <h2>Access Denied</h2><p class="subtitle">You must log in with an authorized admin account.</p>
+    <button class="primary" onclick="location.href='login.html'">Admin Login</button>
+  </div>
+  <main id="app">
+    <header>
+      <div class="brand">
+        <div class="logo">SP</div>
+        <div><h1>APK Analytics</h1><span class="subtitle">SSC PrepX · Installation & usage overview</span></div>
+      </div>
+      <div class="actions"><button class="primary" id="refresh">↻ &nbsp;Refresh data</button><button id="logout">Logout&nbsp; ↗</button></div>
+    </header>
+
+    <div class="topline"><span class="eyebrow">Performance overview</span><span class="live"><i class="dot"></i> Live device records</span></div>
+    <p id="error"></p>
+
+    <section class="grid">
+      <div class="metric-card" style="--glow:#38bdf8;--iconbg:#123653"><div class="metric-head">Total installs <span class="metric-icon">📲</span></div><div class="metric" id="installs">—</div><div class="metric-note">Unique registered installation IDs</div></div>
+      <div class="metric-card" style="--glow:#8b5cf6;--iconbg:#30235b"><div class="metric-head">Total app opens <span class="metric-icon">🚀</span></div><div class="metric" id="opens">—</div><div class="metric-note">Recorded app_open events</div></div>
+      <div class="metric-card" style="--glow:#22c55e;--iconbg:#124638"><div class="metric-head">LIVE ONLINE NOW <span class="metric-icon">🟢</span></div><div class="metric" id="liveOnline">—</div><div class="metric-note" id="liveOnlineNote">Checking live app sessions…</div></div>
+      <div class="metric-card" style="--glow:#34d399;--iconbg:#124638"><div class="metric-head">Active users <span class="metric-icon">🟢</span></div><div class="metric" id="active">—</div><div class="metric-note">Activity in the last 5 minutes</div></div>
+      <div class="metric-card" style="--glow:#f472b6;--iconbg:#512744"><div class="metric-head">Today's active devices <span class="metric-icon">📅</span></div><div class="metric" id="daily">—</div><div class="metric-note">Unique devices active today</div></div>
+      <div class="metric-card" style="--glow:#fb923c;--iconbg:#51351e"><div class="metric-head">Today's installs <span class="metric-icon">✨</span></div><div class="metric" id="todayInstalls">—</div><div class="metric-note">First registrations today</div></div>
+      <div class="metric-card" style="--glow:#a78bfa;--iconbg:#34275c"><div class="metric-head">Today's app opens <span class="metric-icon">📈</span></div><div class="metric" id="todayOpens">—</div><div class="metric-note">App opens recorded today</div></div>
+      <div class="metric-card" style="--glow:#22d3ee;--iconbg:#124653"><div class="metric-head">Daily active devices <span class="metric-icon">☀️</span></div><div class="metric" id="dau">—</div><div class="metric-note">Unique devices opened today</div></div>
+      <div class="metric-card" style="--glow:#60a5fa;--iconbg:#193b63"><div class="metric-head">Weekly active devices <span class="metric-icon">🗓️</span></div><div class="metric" id="wau">—</div><div class="metric-note">Unique devices in last 7 days</div></div>
+      <div class="metric-card" style="--glow:#c084fc;--iconbg:#40245e"><div class="metric-head">Monthly active devices <span class="metric-icon">📆</span></div><div class="metric" id="mau">—</div><div class="metric-note">Unique devices in last 30 days</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><div><h2>Usage trends</h2><div class="panel-sub">Daily installs and app opens · last 7 days</div></div><span class="eyebrow">7 DAY REPORT</span></div>
+      <div class="chart-grid">
+        <div><div class="chart-box"><canvas id="trendChart"></canvas></div><div class="chart-foot"><span><i class="legend-dot" style="background:#38bdf8"></i>App opens</span><span><i class="legend-dot" style="background:#a78bfa"></i>New installs</span></div></div>
+        <div><div class="panel-head" style="margin:5px 0 0"><div><h2>Activity summary</h2><div class="panel-sub">Unique active devices</div></div></div><div class="chart-box small"><canvas id="activityChart"></canvas></div></div>
+      </div>
+      <div class="updated" id="updated">Waiting for analytics data…</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><div><h2>App version distribution</h2><div class="panel-sub">Registered devices grouped by installed APK version</div></div><span class="eyebrow">VERSION REPORT</span></div>
+      <div class="chart-grid version-grid">
+        <div class="chart-box version-chart"><canvas id="versionChart"></canvas></div>
+        <div class="version-list" id="versionList"><div class="empty">Loading version data…</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><div><h2>APK installation records</h2><div class="panel-sub">Latest 100 registered devices · automatically updates when records change</div></div><span class="eyebrow">DEVICES</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Device</th><th>App version</th><th>Platform</th><th>First seen</th><th>Last active</th><th>Status</th></tr></thead>
+        <tbody id="deviceRows"><tr><td colspan="6" class="empty">Loading device records…</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <section class="panel">
+      <div class="info"><div class="info-icon">ⓘ</div><div><strong style="color:#dce8ff">About these metrics</strong><br>
+      Install count means registered first opens, not actual APK downloads. App opens are counted separately. Reinstalling the app or clearing app data may create a new installation ID. LIVE ONLINE NOW counts devices marked isOnline=true with a heartbeat in the last 2.5 minutes; this is an estimate of active app sessions, not verified individual people. The separate Active users metric uses lastActiveAt within 5 minutes. Daily, weekly and monthly active devices count unique installation IDs with an app_open event in the selected period; these are device-based estimates, not verified individual people.</div></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module">
+import {auth,db} from './js/firebase.js';
+import {onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import {doc,getDoc,collection,getDocs,getCountFromServer,query,where,orderBy,limit,Timestamp,onSnapshot} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+const $=id=>document.getElementById(id);
+let stopInstallListener=null,liveTimer=null,trendChart=null,activityChart=null,versionChart=null;
+function showDenied(){$('checking').style.display='none';$('denied').style.display='block'}
+function showError(error){console.error(error);$('error').style.display='block';$('error').textContent='Analytics error: '+(error.message||error)}
+function dateText(value){
+  if(!value)return '—';
+  const d=value.toDate?value.toDate():new Date(value);
+  return isNaN(d.getTime())?'—':d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function startOfDay(date){return new Date(date.getFullYear(),date.getMonth(),date.getDate())}
+function dayKey(date){return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`}
+function makeChart(canvasId,oldChart,config){
+  if(oldChart)oldChart.destroy();
+  const canvas=$(canvasId);
+  if(!canvas || !window.Chart)return oldChart;
+  return new Chart(canvas,config);
+}
+async function startDashboard(user){
+  const adminDoc=await getDoc(doc(db,'users',user.uid));
+  if(!adminDoc.exists()||adminDoc.data().role!=='admin'){await signOut(auth);showDenied();return}
+  $('checking').style.display='none';$('denied').style.display='none';$('app').style.display='block';
+  await loadAnalytics();
+  await refreshLiveOnline();
+  if(liveTimer)clearInterval(liveTimer);
+  liveTimer=setInterval(refreshLiveOnline,20000);
+  const installQuery=query(collection(db,'deviceInstalls'),orderBy('lastActiveAt','desc'),limit(100));
+  stopInstallListener=onSnapshot(installQuery,snapshot=>renderDevices(snapshot.docs),showError);
+}
+async function refreshLiveOnline(){
+  try{
+    const installsRef=collection(db,'deviceInstalls');
+    // Query only sessions explicitly marked online, then discard stale heartbeats.
+    const onlineSnapshot=await getDocs(query(installsRef,where('isOnline','==',true)));
+    const freshAfter=Date.now()-150000; // 2.5-minute safety window for 60-second heartbeats.
+    let count=0;
+    onlineSnapshot.forEach(item=>{
+      const last=item.data().lastActiveAt?.toDate?.();
+      if(last && last.getTime()>=freshAfter)count++;
+    });
+    $('liveOnline').textContent=count;
+    $('liveOnlineNote').textContent='Foreground app sessions · refreshed every 20 seconds';
+  }catch(error){
+    console.error('Live online refresh failed:',error);
+    $('liveOnline').textContent='—';
+    $('liveOnlineNote').textContent='Could not refresh live status';
+  }
+}
+async function loadAnalytics(){
+  $('error').style.display='none';$('refresh').disabled=true;
+  try{
+    const installsRef=collection(db,'deviceInstalls'),eventsRef=collection(db,'appEvents');
+    const now=new Date(),today=startOfDay(now),sevenDaysAgo=new Date(today);sevenDaysAgo.setDate(sevenDaysAgo.getDate()-6);
+    const thirtyDaysAgo=new Date(today);thirtyDaysAgo.setDate(thirtyDaysAgo.getDate()-29);
+    const todayTs=Timestamp.fromDate(today),weekTs=Timestamp.fromDate(sevenDaysAgo),monthTs=Timestamp.fromDate(thirtyDaysAgo);
+    const fiveMinutesAgo=Timestamp.fromDate(new Date(Date.now()-5*60*1000));
+
+    const [installCount,openCount,activeCount,todayInstallCount,todayOpenCount,todayEvents,weekEvents,weekInstalls,monthEvents,allInstalls]=await Promise.all([
+      getCountFromServer(installsRef),
+      getCountFromServer(query(eventsRef,where('eventType','==','app_open'))),
+      getCountFromServer(query(installsRef,where('lastActiveAt','>=',fiveMinutesAgo))),
+      getCountFromServer(query(installsRef,where('createdAt','>=',todayTs))),
+      getCountFromServer(query(eventsRef,where('eventType','==','app_open'),where('createdAt','>=',todayTs))),
+      getDocs(query(eventsRef,where('createdAt','>=',todayTs))),
+      getDocs(query(eventsRef,where('createdAt','>=',weekTs))),
+      getDocs(query(installsRef,where('createdAt','>=',weekTs))),
+      getDocs(query(eventsRef,where('createdAt','>=',monthTs))),
+      getDocs(installsRef)
+    ]);
+    $('installs').textContent=installCount.data().count;
+    $('opens').textContent=openCount.data().count;
+    $('active').textContent=activeCount.data().count;
+    $('todayInstalls').textContent=todayInstallCount.data().count;
+    $('todayOpens').textContent=todayOpenCount.data().count;
+
+    const uniqueDevices=snapshot=>{
+      const ids=new Set();
+      snapshot.forEach(s=>{const d=s.data();if(d.eventType==='app_open'&&d.installId)ids.add(d.installId)});
+      return ids;
+    };
+    const todayDevices=uniqueDevices(todayEvents);
+    const weekDevices=uniqueDevices(weekEvents);
+    const monthDevices=uniqueDevices(monthEvents);
+    $('daily').textContent=todayDevices.size;
+    $('dau').textContent=todayDevices.size;
+    $('wau').textContent=weekDevices.size;
+    $('mau').textContent=monthDevices.size;
+
+    const versionCounts=new Map();
+    allInstalls.forEach(s=>{
+      const version=s.data().appVersion||'Unknown';
+      versionCounts.set(version,(versionCounts.get(version)||0)+1);
+    });
+    const versionEntries=[...versionCounts.entries()].sort((a,b)=>b[1]-a[1]);
+    const versionColors=['#38bdf8','#a78bfa','#34d399','#fb923c','#f472b6','#facc15','#818cf8','#2dd4bf'];
+    $('versionList').innerHTML='';
+    if(!versionEntries.length){
+      $('versionList').innerHTML='<div class="empty">No version records available yet.</div>';
+    }else{
+      versionEntries.forEach(([version,count],index)=>{
+        const row=document.createElement('div');row.className='version-row';
+        const name=document.createElement('span');name.className='version-name';
+        const swatch=document.createElement('i');swatch.className='version-swatch';swatch.style.background=versionColors[index%versionColors.length];
+        const label=document.createElement('span');label.textContent='Version '+version;
+        name.append(swatch,label);
+        const value=document.createElement('span');value.className='version-count';value.textContent=count+' devices';
+        row.append(name,value);$('versionList').appendChild(row);
+      });
+    }
+    if(window.Chart){
+      versionChart=makeChart('versionChart',versionChart,{type:'doughnut',data:{
+        labels:versionEntries.map(([version])=>'Version '+version),
+        datasets:[{data:versionEntries.map(([,count])=>count),backgroundColor:versionEntries.map((_,i)=>versionColors[i%versionColors.length]),borderColor:'#111a30',borderWidth:3,hoverOffset:7}]
+      },options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{backgroundColor:'#101a30',borderColor:'#334767',borderWidth:1,titleColor:'#fff',bodyColor:'#dce8ff',padding:12}}}});
+    }
+
+    const labels=[],openValues=[],installValues=[],uniqueByDay=[];
+    const openMap=new Map(),installMap=new Map(),deviceMap=new Map();
+    for(let i=0;i<7;i++){const d=new Date(sevenDaysAgo);d.setDate(d.getDate()+i);const k=dayKey(d);labels.push(d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'}));openMap.set(k,0);installMap.set(k,0);deviceMap.set(k,new Set())}
+    weekEvents.forEach(s=>{const d=s.data(),date=d.createdAt?.toDate?.();if(!date)return;const k=dayKey(date);if(openMap.has(k)&&d.eventType==='app_open'){openMap.set(k,openMap.get(k)+1);if(d.installId)deviceMap.get(k).add(d.installId)}});
+    weekInstalls.forEach(s=>{const date=s.data().createdAt?.toDate?.();if(!date)return;const k=dayKey(date);if(installMap.has(k))installMap.set(k,installMap.get(k)+1)});
+    for(let i=0;i<7;i++){const d=new Date(sevenDaysAgo);d.setDate(d.getDate()+i);const k=dayKey(d);openValues.push(openMap.get(k));installValues.push(installMap.get(k));uniqueByDay.push(deviceMap.get(k).size)}
+    if(window.Chart){
+      trendChart=makeChart('trendChart',trendChart,{type:'line',data:{labels,datasets:[
+        {label:'App opens',data:openValues,borderColor:'#38bdf8',backgroundColor:'rgba(56,189,248,.13)',fill:true,tension:.38,borderWidth:3,pointRadius:3,pointHoverRadius:6},
+        {label:'New installs',data:installValues,borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,.08)',fill:false,tension:.38,borderWidth:3,pointRadius:3,pointHoverRadius:6}
+      ]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},plugins:{legend:{display:false},tooltip:{backgroundColor:'#101a30',borderColor:'#334767',borderWidth:1,titleColor:'#fff',bodyColor:'#dce8ff',padding:12}},scales:{x:{grid:{display:false},ticks:{color:'#91a0bd'}},y:{beginAtZero:true,grid:{color:'rgba(148,163,184,.12)'},ticks:{color:'#91a0bd',precision:0}}}}});
+      activityChart=makeChart('activityChart',activityChart,{type:'bar',data:{labels,datasets:[{label:'Unique devices',data:uniqueByDay,backgroundColor:'rgba(52,211,153,.72)',borderRadius:7,maxBarThickness:24}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#101a30',borderColor:'#334767',borderWidth:1,borderWidth:1}},scales:{x:{grid:{display:false},ticks:{color:'#91a0bd'}},y:{beginAtZero:true,grid:{color:'rgba(148,163,184,.12)'},ticks:{color:'#91a0bd',precision:0}}}}});
+    }
+    $('updated').textContent='Last updated: '+now.toLocaleString('en-IN');
+  }catch(error){showError(error)}
+  finally{$('refresh').disabled=false}
+}
+function renderDevices(docs){
+  const tbody=$('deviceRows');tbody.innerHTML='';
+  if(!docs.length){tbody.innerHTML='<tr><td colspan="6" class="empty">No installation records found yet.</td></tr>';return}
+  docs.forEach(item=>{
+    const d=item.data(),last=d.lastActiveAt?.toDate?.(),isActive=last&&Date.now()-last.getTime()<5*60*1000;
+    const tr=document.createElement('tr');
+    const device=document.createElement('td');device.innerHTML='<div class="device"><span class="device-icon">📱</span><span></span></div>';device.querySelector('span:last-child').textContent=d.deviceModel||d.deviceName||'Unknown device';tr.appendChild(device);
+    [d.appVersion||'—',d.platform||'Android',dateText(d.createdAt),dateText(d.lastActiveAt)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td)});
+    const status=document.createElement('td'),badge=document.createElement('span');badge.className='status'+(isActive?'':' off');badge.textContent=isActive?'Active':'Inactive';status.appendChild(badge);tr.appendChild(status);tbody.appendChild(tr);
+  });
+}
+onAuthStateChanged(auth,user=>{
+  if(!user){location.replace('login.html');return}
+  startDashboard(user).catch(error=>{showError(error);showDenied()});
+});
+$('refresh').addEventListener('click',loadAnalytics);
+$('logout').addEventListener('click',async()=>{if(stopInstallListener)stopInstallListener();if(liveTimer)clearInterval(liveTimer);await signOut(auth);location.replace('login.html')});
+</script>
+</body>
+</html>
